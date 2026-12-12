@@ -1,6 +1,6 @@
 # Model Selection Decision Record (MSDR) — ResponsibleAI Navigator
 
-Version: 0.1 (draft, Part A in progress) | Date: 13 Dec 2026 | Owner: Saveetha Shree
+Version: 1.0 | Date: 13 Dec 2026 | Owner: Saveetha Shree
 
 ## A1. Decision context and traceability
 

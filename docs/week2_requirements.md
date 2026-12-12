@@ -13,7 +13,7 @@ Version: 1.0
 | Objective O3 | To evaluate the assistant on answer accuracy, groundedness, retrieval quality, response latency and safety. |
 | Intended Users | AI/CS students and junior AI practitioners needing quick, cited answers on responsible AI guidelines. |
 | Supported Tasks | (a) Look up principles, definitions and recommendations; (b) summarise a principle or section; (c) compare how two documents treat the same topic; (d) point users to the relevant section and page. |
-| Information / Knowledge Domain | Malaysia National Guidelines on AI Governance & Ethics (AIGE); ASEAN Guide on AI Governance and Ethics; UNESCO Recommendation on the Ethics of AI. |
+| Information / Knowledge Domain | Malaysia National Guidelines on AI Governance & Ethics (AIGE); ASEAN Guide on AI Governance and Ethics; UNESCO Recommendation on the Ethics of AI. | Phase 1 = AIGE only
 | Operating Context | A web-based chat interface used for study and reference, English queries, read-only (no actions taken on behalf of users). |
 | Important Constraints | Public documents only; one-semester timeline; free or low-cost model access; no storage of personal data; guidelines may be updated or superseded (a Malaysian AI governance bill is reported to be in development), so the system must state document versions. |
 | Explicit Out-of-Scope Tasks | Legal advice; deciding whether an organisation or AI system is compliant; interpreting Malaysian law (e.g. PDPA) beyond what the three documents state; drafting policies; guidance from jurisdictions or documents not in the corpus; any decision-making. |

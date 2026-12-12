@@ -5,7 +5,7 @@ Version: 1.0
 
 | Element | Content |
 |---|---|
-| Problem Evidence | (1) ISIS Malaysia's AI Governance White Paper recommends stronger coordination across Malaysia's multi-stakeholder AI governance ecosystem. (2) Responsible AI principles (fairness, transparency, safety, privacy, accountability, human oversight) are spread across national, regional and international documents, so users must consult several sections to answer one question (ASEAN Guide on AI Governance and Ethics, 2024). |
+| Problem Evidence | (1) ISIS Malaysia's AI Governance White Paper recommends stronger coordination across Malaysia's multi-stakeholder AI governance ecosystem. (2) Responsible AI principles (fairness, transparency, safety, privacy, accountability, human oversight) are spread across national, regional and international documents, so users must consult several sections to answer one question (ASEAN Guide on AI Governance and Ethics, 2024). |Phase 1 = AIGE only
 | Existing Approaches | (1) Reading official guidelines directly (MOSTI AIGE, ASEAN Guide) — authoritative but long and fragmented. (2) General-purpose AI assistants (ChatGPT, Claude) — flexible, but not grounded in the official text. (3) NIST AI RMF 1.0 — structured risk-management guidance, but users must interpret relevant sections for local context. |
 | Project / Engineering Gap | In this initial scan, no citation-grounded assistant with safety guardrails was identified for navigating Malaysian, ASEAN and international responsible AI guidelines. Remaining limitations: weak source traceability, risk of ungrounded answers, and no explicit legal-advice boundary. |
 | Objective O1 | To design a document-grounded assistant for navigating responsible AI guidelines, based on official public documents. |

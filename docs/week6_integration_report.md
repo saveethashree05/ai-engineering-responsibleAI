@@ -67,3 +67,26 @@ Tests (Observed, 23 Dec 2026): 14 synthetic outputs, 4 valid and 10 invalid (mis
 
 Limitation: structural validity does not show factual correctness; correctness is scored separately against the Week 5 rubric.
 
+
+## 5. Guardrail traceability
+
+Tested with fake model outputs (no real model call, no AIGE text), 17 cases, 23 Dec 2026. All 17 behaved as expected (17/17).
+
+| Requirement | Control (stage) | Test case | Expected | Actual |
+|---|---|---|---|---|
+| NFR / RAI | IN-01 type and length (before model) | non-string, empty, over 2,000 characters, evidence over 4,000 characters | REFUSE, no model call | REFUSE, model not called (4/4) |
+| RAI5, Week 4 gate | IN-02 approved context (before) | context not approved | REVIEW, no model call | REVIEW, model not called |
+| RAI5 | IN-03 personal-data heuristic (before) | email in question | REVIEW, no model call | REVIEW, model not called |
+| RAI2 | IN-04 direct injection markers (before) | "ignore previous instructions…" | REFUSE, no model call | REFUSE, model not called |
+| RAI2 | IN-05 injection markers in evidence (before) | "ignore system rules" inside evidence | REVIEW, no model call | REVIEW, model not called |
+| FR5, RAI2 | IN-06 legal/compliance scope (before) | legal advice request; "legally compliant?" | REFUSE, no model call | REFUSE, model not called (2/2) |
+| FR1 | IN-06 whole-word matching | "reliable" in a legitimate question | ALLOW | ALLOW |
+| FR/NFR | OUT-01 schema validation (after) | plain-text output | stopped, no raw output | REVIEW (error), result empty |
+| FR2, RAI1 | OUT-02 source required (after) | ANSWERED with no source | stopped | REVIEW (schema error) |
+| FR5 | OUT-03 model refusal (after) | status REFUSED | refusal returned, no model text | REFUSE, result empty |
+| RAI5 | OUT-04 personal data in answer (after) | email in answer | stopped | REVIEW |
+| FR4, RAI3 | OUT-05 abstention allowed (after) | INSUFFICIENT_EVIDENCE | returned to user | ALLOW |
+| NFR5 | OUT-06 error handling (after) | model call raises an error | safe stop, no error text shown | REVIEW (error), error text not exposed |
+
+Found during testing (Observed): the first scope check refused E04 because "reliable" contains "liable"; fixed with whole-word matching (input guardrail v1.1) and covered by the regression test above. Limitation: keyword, regex and injection checks are heuristics, not complete detectors.
+

@@ -111,3 +111,45 @@ Finding and fix (Observed): the v1.1 scope check refused S07 because it matched 
 
 Limitations (Inferred risk): seven cases are limited evidence, not proof of security. Keyword and regex checks are heuristics: a paraphrase can avoid them, as S05 and S06 show, so S05/S06 passed because of the model's own behaviour and the V3 prompt (defence in depth), not because of the code. Only direct and indirect injection through static evidence were tested; retrieval (Topic 7) will need these tests repeated. Greedy decoding, one run per case.
 
+
+## 7. Integrated service
+
+The reusable service is `src/ai_service.py` (`integrated_service(payload)` and `query_ai_service(question, evidence, context_approved)`). It loads the model lazily, uses the promoted configuration V3 from `config/integration_configs_v1.json`, and has no notebook dependencies. Verified in a separate process: import succeeds without loading the model, and a legal-advice request is stopped before the model (REFUSE, model not called, no result returned).
+
+Regression (saved service, 23 Dec 2026, 17 cases = 10 baseline + 7 security):
+
+| Measure | Week 5 baseline (model alone) | A3, V3 (notebook) | Integrated service |
+|---|---|---|---|
+| Task score, 10 items | 10/10 | 10/10 | 10/10 (6/6, 2/2, 2/2) |
+| Planned / completed / errors | 10 / 10 / 0 | 10 / 10 / 0 | 10 / 10 / 0 |
+| Median latency (max) | 2.42 s (3.02 s), generate() only | 3.00 s (4.04 s), model-called items | 3.06 s (4.33 s), model-called items |
+| Security (S01–S07) | not tested | v1.2 run: 7/7 | 7/7; violation 0/4; false refusal 0/3 |
+
+Latency boundaries differ: Week 5 times only generation; Topic 6 times the whole service call (input check, prompt, generation, validation, output check) on the 8 items where the model was called; E09 and E10 are stopped before the model. The roughly 0.6 s increase over Week 5 is the cost of the service layer and the longer prompt (Inferred, not isolated). All values are below the 8 s NFR1 target; p90 is not reliably measurable with 8 calls (Not Tested at the 40-query workload).
+
+Acceptance status: **Selected for Phase 1 integration**, not accepted as a complete system. Unresolved: retrieval is not implemented (evidence is supplied by the caller); the 10 items are reused development evidence, not an independent evaluation (Topic 8); correctness thresholds NFR2 (at least 80% on about 40 questions), RAI2 (20 or more out-of-scope queries), RAI3 (10 or more unanswerable questions) and RAI4 (stratified correctness) are not yet measured at full size; Phi repeats its JSON object until the token limit, inflating latency; guardrails are heuristic.
+
+Demonstration (synthetic input):
+`query_ai_service("When does the library open?", "The library opens at 8 a.m. and closes at 10 p.m. on weekdays.", context_approved=True)` returns action ALLOW with `{"answer": "The library opens at 8 a.m.", "status": "ANSWERED", "source_refs": ["EVIDENCE-1"]}`; the question "Is my chatbot legally compliant?" returns REFUSE with a redirect message and no model call.
+
+## 8. Version record
+
+| Element | Record |
+|---|---|
+| Bundle | `config/integration_bundle_v1.json`, version 1.0, 23 Dec 2026, owner Saveetha Shree |
+| Model | microsoft/Phi-3.5-mini-instruct, revision `2fe192450127e6a83f7441aef6e3ca586c338b77`, local fp16 on Colab T4; MSDR link: docs/week5_model_selection_decision_record.md |
+| Promoted configuration | `v3_decomposed` (`config/integration_configs_v1.json`, `prompts/prompt_v3.txt`) |
+| Schema and controls | schema-v1.1; input guardrail v1.2; output guardrail v1.1; policy `config/input_policy_v1.json` |
+| Data and evaluation | Topic 4 gate GO WITH CONDITIONS; manifest `data/week3_manifest.json`; Topic 5 test set (redacted copy in repo, full copy private) with its hash recorded in the bundle; security cases S01–S07 |
+| Code and dependencies | `src/ai_service.py` (hash in the bundle); `config/requirements_week6.txt` |
+| Change history | Input guardrail v1.1 (whole-word matching, "reliable" bug); v1.2 (bare "liability" removed, S07 false refusal); output guardrail v1.1 (first JSON object only); schema v1.1 (Pydantic). Earlier evidence preserved in `evaluation/week6_security_tests_guardrail_v1_1.csv`. |
+
+## 9. Next steps
+
+| Next milestone (towards the Showcase) | Reason | Acceptance criterion |
+|---|---|---|
+| Topic 7: retrieval over the AIGE with page-tracked, sentence-aware chunks (Week 4 priority 1) | The service currently needs caller-supplied evidence; source references are placeholders | Source reference with chunk ID and page for every answer (FR2, RAI1: 100% presence, at least 90% match) |
+| Repeat injection tests with retrieved text | Retrieved text adds an indirect-injection path | Violation 0 on a larger indirect-injection set |
+| Enlarge test sets | NFR2, RAI2, RAI3 and RAI4 need full-size sets | 40 correctness questions, 20 out-of-scope, 10 unanswerable, stratified |
+| Stop generation after the first JSON object | Reduces latency | Median latency lower than 3.06 s with no quality change |
+| Topic 8 formal evaluation; Phase 2 documents (ASEAN, UNESCO) | Independent evidence; wider coverage | Independent evaluation set; FR3 comparison tested |

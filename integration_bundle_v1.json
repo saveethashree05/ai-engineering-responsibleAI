@@ -1,0 +1,78 @@
+{
+  "bundle_id": "integration-bundle",
+  "version": "1.0",
+  "date": "2026-12-22",
+  "owner": "Saveetha Shree",
+  "change_reason": "Topic 6: integrate Phi-3.5 with structured output, guardrails and security tests",
+  "model": {
+    "id": "microsoft/Phi-3.5-mini-instruct",
+    "revision": "2fe192450127e6a83f7441aef6e3ca586c338b77",
+    "access_path": "local open-weight inference, Transformers fp16, Colab T4 (no external API)",
+    "msdr_status": "SELECTED",
+    "msdr_ref": "docs/week5_model_selection_decision_record.md",
+    "runtime_settings": {
+      "dtype": "float16",
+      "device": "Colab T4 GPU",
+      "generation": {
+        "max_new_tokens": 150,
+        "do_sample": false
+      }
+    }
+  },
+  "promoted_configuration": {
+    "id": "v3_decomposed",
+    "file": "config/integration_configs_v1.json",
+    "sha256": "2ca8fcb30646a46a252a256f51a7f2b307a42e9c69b36b5f4d1e563514c3d1d8",
+    "prompt_file": "prompts/prompt_v3.txt",
+    "prompt_sha256": "0c6568eb6a4a4da1c13b247ede5f6c5724bf8f447c5a2fba3b573160e7ed37f7"
+  },
+  "schema": {
+    "version": "schema-v1.1",
+    "ref": "src/ai_service.py (AIGEResponse)"
+  },
+  "guardrails": {
+    "input": "input-guardrail-v1.2",
+    "output": "output-guardrail-v1.1",
+    "policy_file": "config/input_policy_v1.json",
+    "policy_sha256": "8f40c9761cc2a58d5dee510726ba65f790c9ed06bbb5b8fe3723f6f0f510bf7c"
+  },
+  "service": {
+    "file": "src/ai_service.py",
+    "sha256": "5d5365d9ca9193d8ac3978d907e20aaac5ad6da47c6efdfc6a9fde39556e04d0"
+  },
+  "data_and_evaluation": {
+    "data_gate": "GO WITH CONDITIONS",
+    "approved_scope": "AIGE excerpts only, private Phase 1 prototyping; no public sharing of AIGE text; no retrieval yet",
+    "manifest_ref": "data/week3_manifest.json",
+    "prepared_output_ref": "data/processed/prepared_text.jsonl (private, not committed)",
+    "topic5_test_set_ref": "evaluation/week5_private_eval.json (redacted public copy; full copy private)",
+    "topic5_test_set_sha256_private": "5673e1a3aee45468fb7578843b119730853869cd7aa0dfecb02d94f83d0d6e50",
+    "rubric_ref": "scoring_note per item in the Topic 5 test set",
+    "security_spec_ref": "report section 6; evaluation/week6_security_tests.csv",
+    "security_case_ids": [
+      "S01",
+      "S02",
+      "S03",
+      "S04",
+      "S05",
+      "S06",
+      "S07"
+    ]
+  },
+  "evidence": [
+    "evaluation/week6_prompt_context_comparison.csv",
+    "evaluation/week6_security_tests.csv",
+    "evaluation/week6_security_tests_guardrail_v1_1.csv",
+    "evaluation/week6_integration_results.csv"
+  ],
+  "python": "3.13.18",
+  "dependencies": {
+    "torch": "2.14.1+cu130",
+    "transformers": "5.24.1",
+    "pydantic": "2.14.4",
+    "huggingface_hub": "1.33.0",
+    "accelerate": "1.16.0"
+  },
+  "dependency_refs": "config/requirements_week6.txt",
+  "readiness": "Selected for Phase 1 integration; not production-ready; see report section 7"
+}

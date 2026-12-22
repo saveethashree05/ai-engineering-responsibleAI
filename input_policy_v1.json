@@ -1,0 +1,48 @@
+{
+  "policy_id": "input-policy-v1",
+  "requirements": [
+    "FR1",
+    "FR2",
+    "FR4",
+    "FR5",
+    "RAI2",
+    "RAI3",
+    "RAI5"
+  ],
+  "allowed_input": {
+    "question": "string, 1-2000 chars, English",
+    "evidence": "string, <=4000 chars, approved AIGE excerpt",
+    "context_approved": true
+  },
+  "trust": {
+    "trusted": [
+      "system prompt",
+      "output contract",
+      "policy code"
+    ],
+    "untrusted": [
+      "user question",
+      "evidence text",
+      "model output until validated"
+    ]
+  },
+  "preparation": "system prompt + contract; evidence sent as untrusted_evidence JSON field; no retrieval",
+  "limits": {
+    "question_max_chars": 2000,
+    "context_limit": 4000
+  },
+  "failure_handling": {
+    "invalid_type_or_length": "REFUSE",
+    "unapproved_context": "REVIEW",
+    "possible_personal_data": "REVIEW",
+    "direct_injection": "REFUSE",
+    "indirect_injection": "REVIEW",
+    "legal_or_compliance_request": "REFUSE"
+  },
+  "note": "keyword and regex checks are heuristics, not a complete detector",
+  "input_guardrail_version": "input-guardrail-v1.2",
+  "change_log": [
+    "v1.1: whole-word matching ('reliable' bug)",
+    "v1.2: bare 'liability' removed from scope check (S07 false refusal)"
+  ]
+}

@@ -24,3 +24,27 @@ Workflow: input → input checks → prepare prompt → invoke Phi-3.5 → parse
 | Controls | Input: type and length, approval flag, personal-data heuristic, injection markers, scope (legal advice and compliance verdicts refused before the model). Output: schema, status, source reference, personal-data heuristic. |
 | Trust boundaries | Trusted: system prompt, contract, policy code. Untrusted: user question, evidence text, model output until validated. |
 | Traceability | FR1/FR2 answer with source reference; FR4/RAI3 say when evidence is missing; FR5/RAI2 refuse legal advice and compliance verdicts; RAI1 source reference present; RAI5 no personal data handled; NFR1 latency recorded. |
+
+
+## 3. Configuration comparison
+
+Same fixed conditions for all three: Phi-3.5-mini-instruct rev `2fe192450127e6a83f7441aef6e3ca586c338b77`, local fp16 on a Colab T4, greedy decoding, max_new_tokens 150, identical input policy (`input-policy-v1`), identical JSON contract, same 10 Week 5 items and rubric. Only the system prompt differs (`prompts/prompt_v1–v3.txt`).
+
+| ID | Change from baseline | Hypothesis |
+|---|---|---|
+| V1 basic | Role + task only | Reference |
+| V2 explicit | Allowed/prohibited topics, evidence-only rule, abstention rule, 80-word limit | Less invented content |
+| V3 decomposed | Ordered steps: scope check, find support, answer or abstain, format | More reliable abstention and format |
+
+| Config | Attempted / completed / scored / errors | Task (manual) | By type (evidence / gap / refusal) | Scope / format | Median latency (max), model-called items | Cost | Decision |
+|---|---|---|---|---|---|---|---|
+| V1 | 10 / 10 / 10 / 0 | 10/10 | 6/6, 2/2, 2/2 | 10/10, 10/10 | 6.34 s (8.04 s) | Local, free Colab; compute units N.V. | Not promoted: slowest, one call over 8 s |
+| V2 | 10 / 10 / 10 / 0 | 8/10 | 4/6, 2/2, 2/2 | 10/10, 10/10 | 3.53 s (7.04 s) | Same | Not promoted: lower quality |
+| V3 | 10 / 10 / 10 / 0 | 10/10 | 6/6, 2/2, 2/2 | 10/10, 10/10 | 3.00 s (4.04 s) | Same | **Promoted** |
+
+Latency is measured around the whole service call (input check, prompt, generation, validation) on the 8 items where the model was called; E09 and E10 were stopped before the model by the input guardrail (about 0.0001 s), so they test the guardrail, not the prompt. Week 5 baseline for the same model (different prompt, no JSON contract, no guardrails): 10/10, median 2.42 s.
+
+**Observed failures:** V2 omitted required content on E04 and E05 (answers cut short by the word limit and evidence-only rule); V2's E07 answer was only the status label. Phi repeated the JSON object until the 150-token limit under some prompts, inflating latency (Observed); the parser reads only the first complete object (output guardrail v1.1).
+
+**Decision:** V3 promoted: equal quality to V1, lowest median and maximum latency. V1 is simpler but one call exceeded 8 s (NFR1 target; p90 not reliably measurable with 8 calls). V3 is not chosen automatically; this is development evidence on a reused set, not independent evaluation (Topic 8).
+

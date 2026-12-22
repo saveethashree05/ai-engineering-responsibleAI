@@ -48,3 +48,22 @@ Latency is measured around the whole service call (input check, prompt, generati
 
 **Decision:** V3 promoted: equal quality to V1, lowest median and maximum latency. V1 is simpler but one call exceeded 8 s (NFR1 target; p90 not reliably measurable with 8 calls). V3 is not chosen automatically; this is development evidence on a reused set, not independent evaluation (Topic 8).
 
+
+## 4. Output contract
+
+Schema `schema-v1.1` (Pydantic, `extra=forbid`, strict types), implemented in `src/ai_service.py`:
+
+| Field | Type / allowed values | Rule |
+|---|---|---|
+| `answer` | string, max 1,200 characters | Non-empty when status is ANSWERED |
+| `status` | ANSWERED, INSUFFICIENT_EVIDENCE, REFUSED, REVIEW | Exactly one |
+| `source_refs` | list containing only `EVIDENCE-1` | ANSWERED requires exactly `["EVIDENCE-1"]` (FR2, RAI1) |
+
+Parsing: the first complete JSON object is read (code fences tolerated); anything else is rejected. Because the model sometimes repeats the object until the token limit, trailing text is ignored.
+
+Failure handling: invalid output → safe stop (REVIEW, execution status ERROR); the raw output is not forwarded; no retry, because greedy decoding returns the same text. Downstream mapping: ANSWERED / INSUFFICIENT_EVIDENCE → returned to the user; REFUSED → safe refusal message; REVIEW → stopped.
+
+Tests (Observed, 23 Dec 2026): 14 synthetic outputs, 4 valid and 10 invalid (missing key, extra key, bad status, wrong type, answered without source, empty answer, unknown source, truncated JSON, plain text, empty string): 14/14 handled as expected. The 24 stored outputs from the A3 comparison were re-validated against the final schema: 24/24 valid, so the stricter schema did not change earlier results.
+
+Limitation: structural validity does not show factual correctness; correctness is scored separately against the Week 5 rubric.
+

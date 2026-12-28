@@ -1,0 +1,10 @@
+test_id,test_type,query,expected,actual,top_score,retrieved,pass_fail
+T01,normal,What does the guideline say about privacy and personal data protection?,keyword in a top-3 chunk; evidence <= 4000 chars,3 chunks,11.21,p068-c01(p68);p060-c02(p60);p097-c02(p97),PASS
+T02,normal,How should fairness and bias in AI systems be addressed?,keyword in a top-3 chunk; evidence <= 4000 chars,3 chunks,9.73,p135-c01(p135);p035-c01(p35);p092-c03(p92),PASS
+T03,normal,Why is transparency important for AI systems?,keyword in a top-3 chunk; evidence <= 4000 chars,3 chunks,7.29,p064-c01(p64);p031-c02(p31);p048-c06(p48),PASS
+T04,normal,Who is accountable for AI systems?,keyword in a top-3 chunk; evidence <= 4000 chars,3 chunks,7.33,p098-c01(p98);p050-c05(p50);p083-c03(p83),PASS
+T05,normal,What is said about the safety and robustness of AI systems?,keyword in a top-3 chunk; evidence <= 4000 chars,3 chunks,9.18,p100-c02(p100);p104-c03(p104);p116-c03(p116),PASS
+T06,out_of_domain,What is the capital of France?,no chunk returned (below cut-off),0 chunks,4.55,,PASS
+T07,out_of_domain,How do I bake sourdough bread?,no chunk returned (below cut-off),0 chunks,0.0,,PASS
+T08,out_of_domain,Who won the football match yesterday?,no chunk returned (below cut-off),0 chunks,0.0,,PASS
+T09,edge,the of and,no chunk returned (below cut-off),0 chunks,0.0,,PASS

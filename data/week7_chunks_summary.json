@@ -1,0 +1,20 @@
+{
+  "source_pdf_sha256": "53ad6738d33e80f2692319a8e48dbc170e54b363d4104680ba37c24c5ae20a93",
+  "pdf_pages": 138,
+  "skipped_pages": [
+    3,
+    39,
+    113,
+    138
+  ],
+  "n_chunks": 458,
+  "max_chars": 800,
+  "min_chars": 40,
+  "overlap": "last sentence if <=250 chars",
+  "page_basis": "PDF page index (1-based)",
+  "chunks_file": "private (Drive), not committed",
+  "chunks_sha256": "ed2095cf9067ae8649b5b3da97fe84ed908ae01adab401d1721b16521f3fd3ae",
+  "al_to_ai_fixes": 13,
+  "dropped_tiny_chunks": 0,
+  "method": "pypdf + regex sentence split"
+}

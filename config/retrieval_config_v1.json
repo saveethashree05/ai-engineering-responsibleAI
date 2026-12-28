@@ -1,0 +1,10 @@
+{
+  "retrieval_id": "bm25-v1",
+  "k": 3,
+  "min_score": 5.5,
+  "k1": 1.5,
+  "b": 0.75,
+  "max_evidence_chars": 4000,
+  "chunking": "page-bounded, sentence-aware, max 800 chars, 1-sentence overlap (data/week7_chunks_summary.json)",
+  "min_score_basis": "set on 9 development queries (T01-T09), not on the 10 evaluation items"
+}
